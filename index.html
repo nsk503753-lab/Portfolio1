@@ -1,0 +1,548 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>NAJBUL - Elite Thumbnail Artist</title>
+    
+    <script src="https://www.gstatic.com/firebasejs/8.10.1/firebase-app.js"></script>
+    <script src="https://www.gstatic.com/firebasejs/8.10.1/firebase-database.js"></script>
+
+    <style>
+        /* Ultra Premium Studio Dark Theme - Clean & Professional */
+        :root {
+            --primary-gold: #D4AF37; 
+            --light-gold: #F3E5AB;
+            --dark-bg: #050506; /* Deepest black for contrast */
+            --card-bg: rgba(15, 15, 18, 0.7); 
+            --border-glow: rgba(212, 175, 55, 0.25);
+            --text-main: #f4f4f5;
+            --text-muted: #888899;
+            --whatsapp-green: #25D366;
+            --agotech-ease: cubic-bezier(0.34, 1.56, 0.64, 1); /* Bouncy tech ease */
+        }
+
+        body { 
+            margin: 0; 
+            font-family: 'Segoe UI', system-ui, sans-serif; 
+            background-color: var(--dark-bg);
+            color: var(--text-main); 
+            scroll-behavior: smooth;
+            overflow-x: hidden;
+            perspective: 1000px; /* For 3D animations */
+        }
+        
+        /* Glass Header */
+        header { 
+            padding: 15px 50px; 
+            background: rgba(5, 5, 6, 0.85);
+            backdrop-filter: blur(20px);
+            display: flex; 
+            justify-content: space-between; 
+            align-items: center;
+            position: fixed; 
+            width: 100%;
+            top: 0; 
+            z-index: 1000; 
+            border-bottom: 1px solid rgba(255, 255, 255, 0.04);
+            box-sizing: border-box;
+            transform: translateY(-100%);
+            animation: slideDownHeader 1s var(--agotech-ease) forwards;
+        }
+
+        @keyframes slideDownHeader {
+            to { transform: translateY(0); }
+        }
+        
+        header h1 { 
+            margin: 0; 
+            font-size: 1.5em;
+            letter-spacing: 2px;
+            color: #fff;
+            text-transform: uppercase;
+        }
+
+        .pro-badge {
+            background: linear-gradient(120deg, var(--primary-gold), var(--light-gold), var(--primary-gold));
+            background-size: 200% auto;
+            color: #000;
+            font-size: 0.45em;
+            padding: 4px 10px;
+            border-radius: 4px;
+            margin-left: 10px;
+            font-weight: 900;
+            letter-spacing: 2px;
+            animation: shine 3s linear infinite;
+        }
+        
+        nav a { 
+            color: var(--text-muted); 
+            text-decoration: none; 
+            margin-left: 25px; 
+            font-weight: 600; 
+            font-size: 0.85em;
+            text-transform: uppercase;
+            letter-spacing: 2px;
+            transition: 0.3s;
+        }
+        
+        nav a:hover { color: var(--primary-gold); }
+        
+        /* Hero Section */
+        .hero { 
+            text-align: center; 
+            padding: 220px 20px 150px; 
+            min-height: 50vh;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+        }
+        
+        .hero h2 { 
+            font-size: 3.5em; 
+            margin-bottom: 10px; 
+            color: #fff; 
+            font-weight: 300; 
+            letter-spacing: 1px;
+            transform: translateY(30px) rotateX(-20deg);
+            opacity: 0;
+            animation: heroFadeIn 1s var(--agotech-ease) forwards 0.2s;
+        }
+
+        .hero h3 {
+            font-size: 4.5em;
+            margin-top: 0;
+            font-weight: 900;
+            letter-spacing: -1px;
+            transform: translateY(30px) rotateX(-20deg);
+            opacity: 0;
+            animation: heroFadeIn 1.2s var(--agotech-ease) forwards 0.4s;
+        }
+        
+        @keyframes heroFadeIn {
+            to { opacity: 1; transform: translateY(0) rotateX(0); }
+        }
+
+        .text-shine {
+            background: linear-gradient(to right, #fff 20%, var(--primary-gold) 40%, var(--light-gold) 60%, #fff 80%);
+            background-size: 200% auto;
+            color: #000;
+            background-clip: text;
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            animation: shine 4s linear infinite;
+        }
+
+        @keyframes shine {
+            to { background-position: 200% center; }
+        }
+
+        .hero p { 
+            font-size: 1.2em; 
+            color: var(--text-muted); 
+            height: 30px; 
+            letter-spacing: 3px; 
+            text-transform: uppercase;
+            font-weight: 600;
+            margin-top: 20px;
+        }
+
+        /* Sections */
+        .section { padding: 100px 20px; max-width: 1300px; margin: auto; }
+        .section h3 { 
+            text-align: center; 
+            color: #fff; 
+            font-size: 2.8em; 
+            margin-bottom: 80px; 
+            font-weight: 800;
+            letter-spacing: 3px;
+            text-transform: uppercase;
+        }
+        .section h3 span { color: var(--primary-gold); }
+
+        .about-text { 
+            text-align: center; 
+            background: rgba(15,15,18,0.5);
+            padding: 60px;
+            border-radius: 24px;
+            border: 1px solid rgba(255, 255, 255, 0.03);
+            line-height: 2.2; 
+            font-size: 1.2em; 
+            color: #d1d1d6;
+            box-shadow: 0 30px 60px rgba(0, 0, 0, 0.3);
+            letter-spacing: 0.5px;
+        }
+        
+        /* UPDATED: Medium Balanced Grid for Designs (PC 2 col, Mob 1 col) */
+        .designs-layout { 
+            display: grid;
+            grid-template-columns: repeat(2, 1fr); /* PC par 2 columns taaki medium lage */
+            gap: 50px; 
+            max-width: 1100px; /* Total grid width control */
+            margin: auto;
+        }
+        
+        /* Medium Design Box */
+        .design-box { 
+            background: transparent; 
+            width: 100%; 
+            text-align: center;
+            box-sizing: border-box; 
+            position: relative;
+        }
+
+        .design-box h4 { 
+            margin-top: 25px; 
+            color: #fff; 
+            font-size: 1.5em; 
+            font-weight: 700;
+            letter-spacing: 1px;
+        }
+        
+        .design-box p { 
+            color: var(--primary-gold); 
+            font-size: 1em; 
+            line-height: 1.7; 
+            margin-bottom: 0;
+            font-weight: 500;
+        }
+
+        /* Large Image Styles - perfectly sized */
+        .portfolio-img {
+            width: 100%;
+            aspect-ratio: 16 / 9; 
+            object-fit: cover; 
+            border-radius: 16px;
+            border: 1px solid rgba(255, 255, 255, 0.05);
+            transition: 0.6s var(--agotech-ease);
+            background-color: #000;
+            display: block; 
+            box-shadow: 0 20px 40px rgba(0,0,0,0.5);
+            cursor: default; /* Secret 5-click trigger */
+        }
+
+        .design-box:hover .portfolio-img {
+            border-color: var(--primary-gold);
+            transform: scale(1.04) translateY(-10px) rotateX(2deg);
+            box-shadow: 0 30px 60px var(--border-glow);
+        }
+
+        /* Standard Grid for Pricing, Reviews, Contact */
+        .grid-container { 
+            display: flex; 
+            flex-wrap: wrap; 
+            justify-content: center; 
+            gap: 40px; 
+        }
+
+        /* Other Boxes (Pricing etc) */
+        .box {
+            background: var(--card-bg);
+            padding: 40px; 
+            border-radius: 20px; 
+            text-align: center; 
+            width: 31%; 
+            box-sizing: border-box; 
+            border: 1px solid rgba(255, 255, 255, 0.04);
+            transition: 0.5s var(--agotech-ease);
+        }
+        .box:hover {
+            transform: translateY(-10px) scale(1.02); 
+            border-color: var(--primary-gold);
+            box-shadow: 0 20px 40px var(--border-glow);
+        }
+        .box h4 { color: #fff; font-size: 1.4em; margin-bottom: 15px; font-weight: 700;}
+        .box p { color: var(--primary-gold); line-height: 1.8; }
+
+        /* Secret Editable Text Styling */
+        .locked-text { cursor: default; transition: 0.3s; } 
+        [contenteditable="true"] {
+            outline: none;
+            border-bottom: 1px dashed var(--primary-gold);
+            cursor: text;
+            background: rgba(212, 175, 55, 0.05);
+            border-radius: 4px;
+            padding: 4px 8px;
+            animation: pulseBg 2s infinite;
+        }
+
+        @keyframes pulseBg {
+            0% { background: rgba(212, 175, 55, 0.05); }
+            50% { background: rgba(212, 175, 55, 0.15); }
+            100% { background: rgba(212, 175, 55, 0.05); }
+        }
+
+        .file-input { display: none; } 
+
+        /* Pricing Section Specific */
+        .pricing-price {
+            font-size: 2.5em;
+            color: #fff;
+            font-weight: 900;
+            margin: 15px 0;
+        }
+        .pricing-box p { color: var(--text-muted); }
+        .popular-plan {
+            border-color: rgba(212, 175, 55, 0.5);
+            transform: scale(1.05);
+            box-shadow: 0 10px 30px rgba(0,0,0,0.5);
+            background: rgba(25, 25, 30, 0.7);
+        }
+        .popular-plan:hover {
+            transform: scale(1.05) translateY(-10px);
+        }
+
+        /* Review Section Specific */
+        .review-box {
+            border-radius: 20px;
+            padding: 40px;
+            text-align: left;
+            width: 45%;
+        }
+        .review-text {
+            font-size: 1.1em;
+            font-style: italic;
+            color: #d1d1d6;
+            margin-bottom: 20px;
+            line-height: 1.6;
+        }
+        .review-author {
+            color: var(--primary-gold);
+            font-weight: 800;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+        }
+
+        /* Contact Details Section */
+        .contact-box {
+            padding: 40px 30px;
+            border-radius: 16px;
+            text-align: center;
+            width: 28%;
+            box-sizing: border-box;
+            transition: 0.4s var(--agotech-ease);
+        }
+
+        /* Floating WhatsApp Button */
+        .whatsapp-float {
+            position: fixed;
+            bottom: 30px;
+            right: 30px;
+            background-color: var(--whatsapp-green);
+            color: #fff;
+            padding: 15px 25px;
+            border-radius: 30px;
+            font-size: 1em;
+            font-weight: 800;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+            text-decoration: none;
+            box-shadow: 0 10px 20px rgba(37, 211, 102, 0.4);
+            z-index: 2000;
+            transition: 0.3s;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .whatsapp-float:hover {
+            transform: translateY(-5px) scale(1.05);
+            box-shadow: 0 15px 30px rgba(37, 211, 102, 0.6);
+            color: #fff;
+        }
+
+        /* Password Modal */
+        .modal-overlay {
+            display: none; 
+            position: fixed;
+            top: 0; left: 0; width: 100%; height: 100%;
+            background: rgba(0,0,0,0.92);
+            backdrop-filter: blur(10px);
+            z-index: 3000;
+            justify-content: center;
+            align-items: center;
+            opacity: 0;
+            transition: opacity 0.3s;
+        }
+
+        .modal-box {
+            background: #0a0a0c;
+            padding: 40px;
+            border-radius: 16px;
+            border: 1px solid var(--primary-gold);
+            text-align: center;
+            width: 320px;
+            box-shadow: 0 20px 50px rgba(212, 175, 55, 0.15);
+            transform: scale(0.9);
+            transition: 0.3s cubic-bezier(0.16, 1, 0.3, 1);
+        }
+
+        .modal-box h3 { color: #fff; margin-top: 0; font-size: 1.3em; letter-spacing: 1px;}
+        
+        .modal-box input {
+            width: 100%;
+            padding: 15px;
+            margin: 20px 0;
+            box-sizing: border-box;
+            background: #111;
+            border: 1px solid #333;
+            color: #fff;
+            border-radius: 8px;
+            font-size: 1.5em;
+            text-align: center;
+            letter-spacing: 5px;
+            font-family: monospace;
+        }
+
+        .modal-box input:focus {
+            outline: none;
+            border-color: var(--primary-gold);
+            box-shadow: 0 0 15px rgba(212, 175, 55, 0.2);
+        }
+
+        .modal-box .btn-row {
+            display: flex; justify-content: space-between; gap: 15px;
+        }
+
+        .modal-btn {
+            flex: 1;
+            padding: 12px;
+            border: none;
+            border-radius: 8px;
+            cursor: pointer;
+            font-weight: 800;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+            transition: 0.3s;
+        }
+
+        .btn-cancel { background: #222; color: #fff; }
+        .btn-cancel:hover { background: #444; }
+        .btn-submit { background: var(--primary-gold); color: #000; }
+        .btn-submit:hover { background: var(--light-gold); }
+
+        /* === HARD "AGOTECH" SCROLL ANIMATIONS === */
+        /* These classes define the hidden state */
+        .anim-element {
+            opacity: 0;
+            transition: all 0.9s var(--agotech-ease);
+            will-change: transform, opacity;
+        }
+
+        /* Slide from Left & Rotate */
+        .anim-left { transform: translateX(-100px) rotateY(-30deg) scale(0.9); }
+        /* Slide from Right & Rotate */
+        .anim-right { transform: translateX(100px) rotateY(30deg) scale(0.9); }
+        /* Zoom Out & Rotate X */
+        .anim-zoom { transform: translateZ(-150px) translateY(50px) rotateX(-15deg) scale(0.8); }
+        /* Simple Slide Up */
+        .anim-up { transform: translateY(60px) scale(0.95); }
+
+        /* The Active state (Visible) - Triggered Up and Down */
+        .anim-element.active {
+            opacity: 1;
+            transform: translateX(0) translateY(0) translateZ(0) rotateX(0) rotateY(0) scale(1);
+        }
+
+        footer { 
+            text-align: center; 
+            padding: 40px; 
+            border-top: 1px solid rgba(255,255,255,0.04); 
+            color: var(--text-muted);
+            font-size: 1em;
+            background: #040405;
+            margin-bottom: 60px; 
+        }
+
+        /* Mobile */
+        @media(max-width: 900px) {
+            .box, .review-box { width: 45%; }
+            .contact-box { width: 45%; }
+            header { padding: 15px 30px; }
+            .whatsapp-float { bottom: 20px; right: 20px; padding: 12px 20px; font-size: 0.9em; }
+        }
+
+        @media(max-width: 768px) {
+            header { flex-direction: column; gap: 15px; padding: 20px; position: relative;}
+            nav { display: flex; flex-wrap: wrap; justify-content: center; gap: 15px;}
+            nav a { margin: 0; font-size: 0.8em; }
+            .section { padding: 80px 15px; }
+            .section h3 { font-size: 2.2em; margin-bottom: 50px; }
+            /* Back to 1 column on mobile for thumbnails */
+            .designs-layout { grid-template-columns: 1fr; gap: 40px; padding: 0 10px; }
+            .design-box h4 { font-size: 1.3em; }
+            .box, .contact-box, .review-box { width: 100%; }
+            .hero h2 { font-size: 2.2em; }
+            .hero h3 { font-size: 3.2em; }
+            .about-text { padding: 30px; font-size: 1em; }
+            .popular-plan { transform: scale(1); }
+            .popular-plan:hover { transform: translateY(-10px); }
+            /* Simpler animations for mobile performance */
+            .anim-left, .anim-right { transform: translateY(40px) scale(0.95); }
+        }
+    </style>
+</head>
+<body>
+
+    <div class="modal-overlay" id="passwordModal">
+        <div class="modal-box" id="modalBox">
+            <h3>Admin Access</h3>
+            <input type="password" id="passInput" placeholder="••••••">
+            <div class="btn-row">
+                <button class="modal-btn btn-cancel" onclick="closeModal()">Cancel</button>
+                <button class="modal-btn btn-submit" onclick="submitPassword()">Unlock</button>
+            </div>
+        </div>
+    </div>
+
+    <a href="https://wa.me/910000000000?text=Hi%20NAJBUL,%20I%20want%20to%20order%20a%20premium%20thumbnail!" class="whatsapp-float" target="_blank">
+        Chat on WhatsApp
+    </a>
+
+    <header>
+        <h1>NAJBUL <span class="pro-badge">PRO</span></h1>
+        <nav>
+            <a href="#about">Profile</a>
+            <a href="#designs">Portfolio</a>
+            <a href="#pricing">Pricing</a>
+            <a href="#contact">Contact</a>
+        </nav>
+    </header>
+
+    <div class="hero">
+        <h2 class="">Hi, Welcome to My Portfolio</h2>
+        <h3 class="">My name is <span class="text-shine">NAJBUL</span></h3>
+        <p id="typing-text"></p>
+    </div>
+
+    <div id="about" class="section">
+        <h3 class="anim-element anim-up">Professional <span>Profile</span></h3>
+        <p class="about-text anim-element anim-zoom">
+            I am a professional Thumbnail Designer specializing in high-end, premium YouTube thumbnails. My primary focus is maximizing CTR (Click-Through Rate) through visually striking, highly clickable designs. I combine advanced color grading, dynamic typography, and compelling compositions to ensure your content stands out. If you are looking for blockbuster, pro-level thumbnail art to skyrocket your channel's growth, you are in the right place.
+        </p>
+    </div>
+
+    <div id="designs" class="section">
+        <h3 class="anim-element anim-up">Elite <span>Portfolio</span></h3>
+        <div class="designs-layout">
+            
+            <div class="design-box anim-element anim-left">
+                <input type="file" id="upload1" class="file-input" accept="image/*" onchange="processImage(event, 'img1', 'savedImg1')">
+                <img id="img1" src="https://via.placeholder.com/960x540/111111/D4AF37?text=Premium+Thumbnail" alt="Thumbnail Design" class="portfolio-img" onclick="secretClick('image', 'upload1')">
+                <h4 id="title1" class="locked-text" onclick="secretClick('text', 'title1')" onblur="lockAndSaveText('title1')">Cinematic Design</h4>
+                <p id="desc1" class="locked-text" onclick="secretClick('text', 'desc1')" onblur="lockAndSaveText('desc1')">High contrast, click-optimized visual art.</p>
+            </div>
+
+            <div class="design-box anim-element anim-right" style="transition-delay: 0.1s;">
+                <input type="file" id="upload2" class="file-input" accept="image/*" onchange="processImage(event, 'img2', 'savedImg2')">
+                <img id="img2" src="https://via.placeholder.com/960x540/111111/D4AF37?text=Premium+Thumbnail" alt="Thumbnail Design" class="portfolio-img" onclick="secretClick('image', 'upload2')">
+                <h4 id="title2" class="locked-text" onclick="secretClick('text', 'title2')" onblur="lockAndSaveText('title2')">Gaming Montage</h4>
+                <p id="desc2" class="locked-text" onclick="secretClick('text', 'desc2')" onblur="lockAndSaveText('desc2')">Intense colors and perfect character placement.</p>
+            </div>
+
+            <div class="design-box anim-element anim-left">
+                <input type="file" id="upload3" class="file-input" accept="image/*" onchange="processImage(event, 'img3', 'savedImg3')">
+                <img id="img3" src="https://via.placeholder.com/960x540/111111/D4AF37?text=Premium+Thumbnail" alt="Thumbnail Design" class="portfolio-img" onclick="secretClick('image', 'upload3')">
+                <h4 id="title3" class="locked-text" onclick="secretClick('text', 'title3')" onblur="lockAndSaveText('title3')">Tech Review</h4>
+                <p id="desc3" class="locked-text" onclick="secretClick('text', 'desc3')" onblur="lockAndSaveText('desc3')">Clean
